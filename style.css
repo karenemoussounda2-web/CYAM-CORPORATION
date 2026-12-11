@@ -449,7 +449,7 @@ footer {
   max-width: 42ch;
 }
 .banner {
-  background: var(--ink);
+  background: #0b3a82;
   color: #fff;
   border-radius: 0 0 60px 0;
 }
