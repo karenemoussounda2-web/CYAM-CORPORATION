@@ -507,12 +507,52 @@ footer {
 .pane::after {
   display: none;
 }
+.pane.is-scanning::after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 0;
+  bottom: auto;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #d9ff9b,
+    var(--green),
+    #d9ff9b,
+    transparent
+  );
+  box-shadow: 0 0 16px 3px var(--green);
+  animation: logo-scan 4s ease-in-out forwards;
+}
+@keyframes logo-scan {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  12%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    top: calc(100% - 3px);
+    opacity: 0;
+  }
+}
 .hero .devise {
   font-weight: 600;
   letter-spacing: 0.02em;
   margin: 0 0 22px;
   color: var(--green);
   opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pane.is-scanning::after {
+    animation: none;
+    display: none;
+  }
 }
 .svc {
   overflow: hidden;

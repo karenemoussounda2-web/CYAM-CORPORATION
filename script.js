@@ -12,3 +12,47 @@ document.getElementById("f").addEventListener("submit", function (e) {
     "https://wa.me/33759591553?text=" + encodeURIComponent(body);
   window.open(whatsappUrl, "_blank", "noopener,noreferrer");
 });
+
+var heroPane = document.querySelector(".hero .pane");
+if (heroPane && "IntersectionObserver" in window) {
+  function runHeroScan() {
+    heroPane.classList.remove("is-scanning");
+    void heroPane.offsetWidth;
+    heroPane.classList.add("is-scanning");
+  }
+
+  var lastScrollY = window.scrollY;
+  var scrollDirection = "none";
+  var heroPaneBottom = heroPane.getBoundingClientRect().bottom + window.scrollY;
+  var hasPassedHero = window.scrollY >= heroPaneBottom;
+
+  runHeroScan();
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      var currentScrollY = window.scrollY;
+      if (currentScrollY !== lastScrollY) {
+        scrollDirection = currentScrollY < lastScrollY ? "up" : "down";
+        lastScrollY = currentScrollY;
+        if (currentScrollY >= heroPaneBottom) {
+          hasPassedHero = true;
+        }
+      }
+    },
+    { passive: true },
+  );
+
+  var heroObserver = new IntersectionObserver(
+    function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting && hasPassedHero && scrollDirection === "up") {
+          runHeroScan();
+        }
+      });
+    },
+    { threshold: 0.25 },
+  );
+
+  heroObserver.observe(heroPane);
+}
