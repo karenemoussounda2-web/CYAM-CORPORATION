@@ -21,30 +21,46 @@ if (heroPane) {
     heroPane.classList.add("is-scanning");
   }
 
+  var lastScrollY = window.scrollY;
+  var scrollDirection = "none";
+  var heroPaneBottom = heroPane.getBoundingClientRect().bottom + window.scrollY;
+  var hasPassedHero = window.scrollY >= heroPaneBottom;
+  var wasHeroVisible = true;
+
   runHeroScan();
 
-  if ("IntersectionObserver" in window) {
-    var lastScrollY = window.scrollY;
-    var scrollDirection = "none";
-    var heroPaneBottom =
-      heroPane.getBoundingClientRect().bottom + window.scrollY;
-    var hasPassedHero = window.scrollY >= heroPaneBottom;
-
-    window.addEventListener(
-      "scroll",
-      function () {
-        var currentScrollY = window.scrollY;
-        if (currentScrollY !== lastScrollY) {
-          scrollDirection = currentScrollY < lastScrollY ? "up" : "down";
-          lastScrollY = currentScrollY;
-          if (currentScrollY >= heroPaneBottom) {
-            hasPassedHero = true;
-          }
+  window.addEventListener(
+    "scroll",
+    function () {
+      var currentScrollY = window.scrollY;
+      if (currentScrollY !== lastScrollY) {
+        scrollDirection = currentScrollY < lastScrollY ? "up" : "down";
+        lastScrollY = currentScrollY;
+        if (currentScrollY >= heroPaneBottom) {
+          hasPassedHero = true;
         }
-      },
-      { passive: true },
-    );
 
+        if (!("IntersectionObserver" in window)) {
+          var heroRect = heroPane.getBoundingClientRect();
+          var isHeroVisible =
+            heroRect.bottom > 0 && heroRect.top < window.innerHeight;
+
+          if (
+            isHeroVisible &&
+            !wasHeroVisible &&
+            hasPassedHero &&
+            scrollDirection === "up"
+          ) {
+            runHeroScan();
+          }
+          wasHeroVisible = isHeroVisible;
+        }
+      }
+    },
+    { passive: true },
+  );
+
+  if ("IntersectionObserver" in window) {
     var heroObserver = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
